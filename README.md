@@ -23,3 +23,28 @@ https://github.com/statsbomb/open-data
 ## Embedding Model
 
 sentence-transformers/all-MiniLM-L6-v2
+
+## LLM Integration
+
+ScoutIQ AI integrates a locally hosted Large
+Language Model using Ollama.
+
+Features:
+
+- Local Llama 3.2 inference
+- REST API-based LLM communication
+- Reusable Python LLM client
+- Structured prompt engineering
+- Evidence-grounded scouting reports
+- Source identification
+- HTTP exception handling
+
+### Local Model Setup
+
+Install Ollama and download the model:
+
+ollama pull llama3.2:3b
+
+### Run the Scouting Demo
+
+python -m src.scouting_demo
