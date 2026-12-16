@@ -1,12 +1,28 @@
+# Virtual environment
 venv/
+.venv/
+
+# Python cache
 __pycache__/
 *.pyc
+
+# Environment variables and API keys
 .env
+.env.*
+
+# Notebook and testing cache
 .ipynb_checkpoints/
 .pytest_cache/
+
+# Generated datasets
 data/raw/*.csv
-data/processed/*.csv
 data/raw/*.json
+data/processed/*.csv
 data/processed/*.npy
+
+# AI models and cache
 .cache/
 models/
+
+# Vector database storage (future phase)
+qdrant_storage/
