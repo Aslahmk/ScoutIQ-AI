@@ -1,6 +1,9 @@
+
 from sentence_transformers import SentenceTransformer
 
 from qdrant_client import QdrantClient
+
+from src.rank_fusion import normalize_player_id
 
 from src.rag_config import (
     QDRANT_PATH,
@@ -47,7 +50,9 @@ class RAGRetriever:
             return []
 
         if top_k < 1:
-            raise ValueError("top_k must be at least 1.")
+            raise ValueError(
+                "top_k must be at least 1."
+            )
 
         # Convert question into an embedding
         query_vector = self.model.encode(
@@ -76,16 +81,42 @@ class RAGRetriever:
             if not profile.strip():
                 continue
 
+            # Verify that the migration is completed
+            if "player_id" not in payload:
+
+                raise RuntimeError(
+                    f"Player ID missing for point {point.id}. "
+                    "Run python -m src.migrate_qdrant first."
+                )
+
             result = {
+                "player_id": normalize_player_id(
+                    payload["player_id"]
+                ),
+
                 "source_id": f"P{point.id}",
-                "player": payload.get("player", "Unknown"),
-                "team": payload.get("team", "Unknown"),
+
+                "player": payload.get(
+                    "player", "Unknown"
+                ),
+
+                "team": payload.get(
+                    "team", "Unknown"
+                ),
+
                 "profile": profile,
-                "source": payload.get("source", "Unknown"),
+
+                "source": payload.get(
+                    "source", "Unknown"
+                ),
+
                 "competition": payload.get(
                     "competition", "Unknown"
                 ),
-                "score": float(point.score)
+
+                "score": float(point.score),
+
+                "retrieval_method": "semantic"
             }
 
             results.append(result)
@@ -93,6 +124,7 @@ class RAGRetriever:
         return results
 
     def close(self):
+
         self.client.close()
 
 
@@ -102,7 +134,9 @@ if __name__ == "__main__":
 
     try:
 
-        query = input("Enter scouting question: ")
+        query = input(
+            "Enter scouting question: "
+        )
 
         results = retriever.retrieve(query)
 
@@ -112,10 +146,27 @@ if __name__ == "__main__":
         for result in results:
 
             print("\nPlayer:", result["player"])
+
+            print("Player ID:", result["player_id"])
+
             print("Team:", result["team"])
+
             print("Source ID:", result["source_id"])
-            print("Similarity:", round(result["score"], 4))
+
+            print(
+                "Similarity:",
+                round(result["score"], 4)
+            )
+
+            print(
+                "Retrieval Method:",
+                result["retrieval_method"]
+            )
+
             print("Profile:", result["profile"])
 
+            print("-" * 50)
+
     finally:
+
         retriever.close()

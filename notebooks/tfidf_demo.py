@@ -19,3 +19,4 @@ print(vectorizer.get_feature_names_out())
 # Display document vectors
 print("\nDocument vectors:")
 print(vectors.toarray())
+
